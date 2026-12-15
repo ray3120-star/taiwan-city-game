@@ -1,187 +1,435 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>台灣城市：自由人生 | Taiwan City: Open World</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>台灣城市：自由人生 V8</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8da7b2;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#fff}
-#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
-#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 5px #000}
-#brand{position:absolute;top:14px;left:16px;font-size:14px;font-weight:800;letter-spacing:.08em}
-#stats{position:absolute;top:14px;right:16px;text-align:right;font-size:12px;line-height:1.6;background:#07131a99;padding:8px 11px;border:1px solid #ffffff30;border-radius:10px}
-#mission{position:absolute;left:16px;top:54px;background:#07131acc;border:1px solid #ffffff35;border-radius:10px;padding:10px 12px;max-width:260px;font-size:12px;line-height:1.5}
-#help{position:absolute;left:16px;bottom:16px;background:#07131aaa;border:1px solid #ffffff30;border-radius:10px;padding:9px 12px;font-size:11px;line-height:1.6}
-#toast{position:absolute;top:18%;left:50%;transform:translateX(-50%);background:#10232ddd;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s}
-#crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 4px #000;display:none}
-#touch{position:fixed;inset:auto 0 18px 0;display:none;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
-#stick{width:116px;height:116px;border:2px solid #ffffff70;border-radius:50%;background:#09192355;position:relative;pointer-events:auto;touch-action:none}
-#nub{position:absolute;width:48px;height:48px;left:32px;top:32px;border-radius:50%;background:#d8e8eeaa;border:1px solid #fff}
-#buttons{display:grid;grid-template-columns:repeat(2,62px);gap:8px;pointer-events:auto}
-button{border:1px solid #ffffff80;background:#122b3dcc;color:white;border-radius:12px;min-height:48px;font-weight:700;font-size:12px;touch-action:manipulation}
-button:active{background:#2c617a}
-#topbuttons{position:absolute;right:16px;top:112px;display:flex;gap:7px;pointer-events:auto}
-#topbuttons button{padding:7px 10px;min-height:36px}
-#loading{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#172b38,#405d66);z-index:5;text-align:center;padding:25px}
-#loading small{color:#c9d8dc}
-@media(pointer:coarse){#touch{display:flex}#help{bottom:145px;max-width:190px}#topbuttons{top:auto;bottom:150px;right:16px;flex-direction:column}}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
+canvas{display:block}#hud{position:fixed;top:12px;left:12px;z-index:3;background:#101820cc;padding:10px 13px;border:1px solid #ffffff30;border-radius:12px;line-height:1.55;font-size:13px}
+#help{position:fixed;right:12px;top:12px;z-index:3;background:#101820cc;padding:10px 13px;border-radius:12px;font-size:12px;max-width:230px;line-height:1.6}
+#msg{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:3;background:#111d;padding:9px 16px;border-radius:10px;font-size:14px;text-align:center}
+#touch{position:fixed;bottom:14px;left:12px;right:12px;display:none;justify-content:space-between;align-items:end;z-index:4;pointer-events:none}
+.pad,.buttons{pointer-events:auto;display:flex;gap:8px;align-items:center}
+.pad button,.buttons button{width:54px;height:54px;border:1px solid #ffffff55;border-radius:14px;background:#152535dd;color:white;font-size:19px;touch-action:none}
+.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:4px}.pad button{width:48px;height:48px}
+@media(max-width:800px){#touch{display:flex}#help{max-width:155px;font-size:10px}#hud{font-size:11px}}
+
+#phone-launch{position:fixed;right:18px;bottom:118px;z-index:8;border:1px solid #ffffff70;border-radius:18px;
+ background:linear-gradient(145deg,#293744,#101820);color:#fff;padding:11px 15px;font:600 14px system-ui;
+ box-shadow:0 8px 24px #0008;display:flex;align-items:center;gap:9px}
+#phone-launch .mini-phone{width:15px;height:25px;border:2px solid #dce8ef;border-radius:5px;display:inline-block;position:relative}
+#phone-launch .mini-phone:after{content:"";position:absolute;width:4px;height:2px;border-radius:2px;background:#dce8ef;bottom:2px;left:4px}
+#phone{display:none;position:fixed;z-index:20;inset:0;background:#0009;align-items:center;justify-content:center;padding:14px}
+#phone.open{display:flex}
+.phone-shell{width:min(360px,92vw);height:min(690px,88vh);background:#10151d;border:5px solid #303943;border-radius:38px;padding:10px;box-shadow:0 25px 80px #000b;position:relative}
+.phone-screen{height:100%;border-radius:28px;overflow:hidden;background:linear-gradient(155deg,#dcecf5,#eef3f6 55%,#cbdce7);color:#142331;position:relative}
+.phone-notch{position:absolute;z-index:2;top:7px;left:50%;transform:translateX(-50%);width:100px;height:22px;border-radius:15px;background:#10151d}
+.phone-status{height:42px;padding:10px 19px 0;display:flex;justify-content:space-between;font-size:11px;font-weight:700}
+.phone-top{display:flex;justify-content:space-between;align-items:center;padding:5px 18px 12px}
+.phone-top strong{font-size:18px}
+.phone-close{border:0;background:#d4e0e8;color:#152330;border-radius:50%;width:31px;height:31px;font-size:18px}
+.phone-content{padding:8px 17px;height:calc(100% - 105px);overflow:auto}
+.phone-welcome{background:linear-gradient(135deg,#294e68,#497d91);color:white;border-radius:18px;padding:16px;margin-bottom:14px}
+.phone-welcome small{opacity:.8}.phone-welcome h3{margin:5px 0;font-size:23px}
+.phone-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px 10px;margin-top:18px}
+.phone-app{border:0;background:transparent;color:#182b3a;display:flex;flex-direction:column;align-items:center;gap:5px;font:12px system-ui}
+.phone-app .app-icon{width:54px;height:54px;border-radius:16px;background:#fff;box-shadow:0 4px 12px #1b344322;display:grid;place-items:center;font-size:25px}
+.phone-card{background:#fff;border:1px solid #d7e1e8;border-radius:15px;padding:12px;margin:9px 0;font-size:13px}
+.phone-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.phone-back{border:0;border-radius:10px;background:#dce8ef;padding:8px 12px;color:#173247;font-weight:700}
+.phone-action{border:0;border-radius:11px;background:#244e69;color:white;padding:10px 13px;font-weight:700}
+.phone-muted{color:#607483;font-size:12px}
+.phone-map{height:255px;border-radius:16px;position:relative;overflow:hidden;background:
+ linear-gradient(90deg,transparent 46%,#fff 46%,#fff 53%,transparent 53%),
+ linear-gradient(0deg,transparent 45%,#fff 45%,#fff 53%,transparent 53%),
+ repeating-linear-gradient(35deg,#d6e3d7 0 34px,#c8d9cd 35px 39px)}
+.phone-map:before,.phone-map:after{content:"";position:absolute;background:#fff;opacity:.9}
+.phone-map:before{width:100%;height:10px;top:28%;transform:rotate(-18deg)}
+.phone-map:after{height:100%;width:9px;left:70%;transform:rotate(20deg)}
+.phone-pin{position:absolute;z-index:1;left:49%;top:47%;font-size:26px}
+.phone-homebar{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);height:4px;width:95px;background:#263746;border-radius:4px}
+.phone-toggle{accent-color:#2b6b91;width:18px;height:18px}
+@media(max-width:800px){#phone-launch{bottom:145px;right:12px;padding:9px 12px} .phone-shell{height:min(680px,86vh)}}
+
+
+#map-launch{position:fixed;right:16px;top:112px;z-index:9;border:1px solid #ffffff66;border-radius:13px;background:#142b3ddd;color:#fff;padding:10px 14px;font-weight:800}
+#map-panel{display:none;position:fixed;inset:0;z-index:30;background:#07131de8;align-items:center;justify-content:center;padding:12px}
+#map-panel.open{display:flex}.map-card{width:min(760px,96vw);max-height:94vh;overflow:auto;background:#edf3f4;color:#173142;border-radius:20px;padding:14px;box-shadow:0 20px 70px #000b}
+.map-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.map-head h2{margin:4px 0}.map-head button,.map-actions button{border:0;border-radius:10px;background:#244e69;color:white;padding:10px 13px;font-weight:700}
+#city-map{width:100%;height:auto;display:block;border-radius:14px;background:#d5e5d8;touch-action:pan-y}
+.map-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin:9px 2px;color:#294556}.map-legend span{display:flex;align-items:center;gap:4px}.map-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.map-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.map-status{font-size:12px;color:#536d7a;margin-top:8px}
+#world-panel{display:none;position:fixed;z-index:25;inset:0;background:#0009;align-items:center;justify-content:center;padding:16px}
+#world-panel.open{display:flex}.world-card{width:min(430px,94vw);max-height:82vh;overflow:auto;background:#f3f6f8;color:#172633;border-radius:22px;padding:20px;box-shadow:0 20px 70px #0009}
+.world-card h2{margin:0 0 8px}.world-card p{line-height:1.6}.world-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.world-actions button,.world-close{border:0;border-radius:12px;padding:12px;background:#244e69;color:white;font-weight:700}
+.world-close{background:#d9e2e8;color:#1b3444;margin-top:12px;width:100%}
+.tv-screen{height:95px;background:#142c3d;color:#9de6ff;border-radius:9px;display:grid;place-items:center;font-weight:800;margin:10px 0}
 </style>
 </head>
 <body>
-<div id="game"></div>
-<div id="hud">
- <div id="brand">台灣城市：自由人生 <span style="opacity:.65">/ TAIWAN CITY: OPEN WORLD</span></div>
- <div id="stats">載入中…<br>Loading…</div>
- <div id="mission"><b>目前目標 / OBJECTIVE</b><br>探索城市，前往便利商店。<br>Explore the city and visit the convenience store.</div>
- <div id="help">WASD 移動 · 滑鼠轉向 · V 切換視角<br>WASD Move · Mouse Look · V Camera<br>E 互動／上下車 · Shift 跑步</div>
- <div id="toast"></div><div id="crosshair"></div>
- <div id="topbuttons"><button id="viewBtn">切換視角 V</button><button id="langBtn">中 / EN</button></div>
+<div id="hud"><b>台灣城市：自由人生 V8</b><br><span id="mode">步行中</span>｜<span id="weather">晴天</span><br>探索：住宅／電視／電腦／捷運／機場<br>行人：街道漫步｜車流：自動行駛</div>
+<div id="help">電腦操作<br>WASD／方向鍵：移動<br>滑鼠拖曳：轉視角<br>E：互動／上車下車<br>V：切換視角<br>Shift：快速衝刺（23）<br>V7 人物動作升級｜平板：使用畫面按鈕</div>
+<div id="msg">V8 地圖與人物升級版｜按住 Shift 或「衝刺」快速奔跑：住宅、捷運、機場</div>
+<div id="touch">
+ <div class="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div>
+ <div class="buttons"><button id="interact">E</button><button id="view">V</button><button id="run">衝刺</button></div>
 </div>
-<div id="touch"><div id="stick"><div id="nub"></div></div><div id="buttons"><button id="runBtn">跑步<br>RUN</button><button id="interactBtn">互動<br>INTERACT</button><button id="viewTouch">視角<br>VIEW</button><button id="jumpBtn">跳躍<br>JUMP</button></div></div>
-<div id="loading"><div><div style="font-size:25px;font-weight:800;margin-bottom:10px">台灣城市：自由人生</div><div>TAIWAN CITY: OPEN WORLD</div><p>正在建立 3D 城市原型…<br>Building the 3D city prototype…</p><small>需要網路連線載入 Three.js。<br>Internet connection required to load Three.js.</small></div></div>
+
+<button id="map-launch">🗺️ 城市地圖</button>
+<button id="phone-launch" aria-label="開啟手機"><span class="mini-phone"></span> 手機</button>
+<div id="phone" aria-hidden="true">
+ <div class="phone-shell">
+  <div class="phone-screen">
+   <div class="phone-notch"></div>
+   <div class="phone-status"><span id="phone-time">09:41</span><span>●●●　Wi-Fi　▰</span></div>
+   <div class="phone-top"><strong id="phone-title">台灣城市 OS</strong><button class="phone-close" id="phone-close">×</button></div>
+   <div class="phone-content" id="phone-content">
+    <div class="phone-welcome"><small>星期一・晴</small><h3>早安，市民</h3><div>今天也有新的城市生活等著你。</div></div>
+    <div class="phone-row"><b>常用程式</b><span class="phone-muted">CITY OS 1.0</span></div>
+    <div class="phone-grid">
+     <button class="phone-app" data-app="messages"><span class="app-icon">💬</span>訊息</button>
+     <button class="phone-app" data-app="map"><span class="app-icon">🗺️</span>地圖</button>
+     <button class="phone-app" data-app="contacts"><span class="app-icon">👥</span>聯絡人</button>
+     <button class="phone-app" data-app="wallet"><span class="app-icon">💳</span>錢包</button>
+     <button class="phone-app" data-app="camera"><span class="app-icon">📷</span>相機</button>
+     <button class="phone-app" data-app="settings"><span class="app-icon">⚙️</span>設定</button>
+    </div>
+    <div class="phone-card"><b>生活提示</b><p>打開地圖查看城市位置，或查看訊息了解最新通知。</p></div>
+   </div>
+   <div class="phone-homebar"></div>
+  </div>
+ </div>
+</div>
+
+<div id="map-panel"><div class="map-card"><div class="map-head"><div><h2>台灣城市｜開放世界地圖</h2><small>互動地圖・玩家位置會即時更新</small></div><button id="map-close">✕ 關閉</button></div>
+<svg id="city-map" viewBox="0 0 600 600" role="img" aria-label="遊戲城市地圖">
+<defs><pattern id="blocks" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#dce8dc"/><path d="M0 0H34M0 0V34" stroke="#b9cdbd" stroke-width="2"/></pattern></defs>
+<rect width="600" height="600" fill="url(#blocks)"/><path d="M0 80 Q140 130 220 80 T600 105 L600 0 0 0Z" fill="#a8cfe0"/><path d="M0 470 Q150 430 255 475 T600 445 L600 600 0 600Z" fill="#a8cfe0"/>
+<path d="M35 0L95 600M0 210L600 185M0 365L600 340M260 0L280 600M445 0L420 600" stroke="#fff" stroke-width="13" fill="none"/><path d="M0 290L600 300" stroke="#e7a34b" stroke-width="7" fill="none"/><path d="M80 0L530 600" stroke="#fff" stroke-width="8" fill="none"/>
+<path d="M323 314L393 300L513 87" stroke="#2487cf" stroke-width="6" fill="none" stroke-dasharray="9 6"/><path d="M323 314L87 513" stroke="#39a76a" stroke-width="5" fill="none" stroke-dasharray="8 7"/>
+<g font-family="system-ui,sans-serif" font-size="14" font-weight="700" text-anchor="middle">
+<g class="map-place" data-x="24" data-z="24"><circle cx="323" cy="323" r="13" fill="#fff" stroke="#27627e" stroke-width="4"/><text x="323" y="350" fill="#173142">住宅區</text></g>
+<g class="map-place" data-x="96" data-z="13"><circle cx="393" cy="312" r="13" fill="#fff" stroke="#27627e" stroke-width="4"/><text x="393" y="339" fill="#173142">中央捷運站</text></g>
+<g class="map-place" data-x="220" data-z="-220"><circle cx="513" cy="87" r="15" fill="#fff" stroke="#176eb3" stroke-width="4"/><text x="513" y="115" fill="#173142">國際機場</text></g>
+<g class="map-place" data-x="-220" data-z="220"><circle cx="87" cy="513" r="15" fill="#fff" stroke="#398052" stroke-width="4"/><text x="87" y="541" fill="#173142">航空展示園區</text></g>
+<text x="300" y="255" fill="#294f67" font-size="18">市中心</text><text x="480" y="390" fill="#294f67">商業區</text><text x="145" y="425" fill="#294f67">中央公園</text><text x="300" y="580" fill="#315e78">海濱生活圈</text></g>
+<circle id="player-map-dot" cx="323" cy="323" r="9" fill="#ed4141" stroke="#fff" stroke-width="4"><animate attributeName="r" values="8;12;8" dur="1.4s" repeatCount="indefinite"/></circle><text id="player-map-label" x="338" y="316" font-size="13" font-weight="800" fill="#b52b2b">你的位置</text>
+</svg><div class="map-legend"><span><i class="map-dot" style="background:#ed4141"></i>玩家位置</span><span>🔵 捷運路線</span><span>🟢 探索路線</span><span>✈️ 機場</span><span>🏠 住宅</span></div>
+<div class="map-actions"><button id="map-center">定位玩家</button><button id="map-tour">遊玩流程導覽</button></div><div id="map-status" class="map-status">地圖範圍約 620 × 620 遊戲單位；點選地點可查看座標。</div></div></div>
+<div id="world-panel"><div class="world-card"><h2 id="world-title">城市互動</h2><div id="world-body"></div><button class="world-close" id="world-close">關閉</button></div></div>
+
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
+const mapPanel=document.getElementById('map-panel');
+const mapDot=document.getElementById('player-map-dot');
+const mapLabel=document.getElementById('player-map-label');
+const mapStatus=document.getElementById('map-status');
+function openMap(){mapPanel.classList.add('open');updateMapMarker();}
+function closeMap(){mapPanel.classList.remove('open');}
+document.getElementById('map-launch').onclick=openMap;
+document.getElementById('map-close').onclick=closeMap;
+document.getElementById('map-center').onclick=()=>{updateMapMarker();mapStatus.textContent='已定位目前玩家位置。';};
+document.querySelectorAll('.map-place').forEach(el=>el.addEventListener('click',()=>{mapStatus.textContent=`${el.querySelector('text').textContent}｜遊戲座標 X ${el.dataset.x}、Z ${el.dataset.z}。靠近地點後按 E 互動。`;}));
+document.getElementById('map-tour').onclick=()=>{mapStatus.textContent='遊玩流程：① 在住宅區熟悉移動與衝刺 → ② 前往中央捷運站體驗接駁 → ③ 到國際機場探索航廈 → ④ 前往航空展示園區拍照。按住 Shift 可衝刺，按 E 互動，按 V 切換視角。';};
+function updateMapMarker(){if(!player)return;const pos=(typeof driving!=='undefined'&&driving)?playerCar.position:player.position;const x=Math.max(0,Math.min(600,(pos.x+310)/620*600));const y=Math.max(0,Math.min(600,(pos.z+310)/620*600));mapDot.setAttribute('cx',x);mapDot.setAttribute('cy',y);mapLabel.setAttribute('x',Math.min(510,x+13));mapLabel.setAttribute('y',Math.max(18,y-12));}
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9fc9df);
+scene.fog=new THREE.FogExp2(0x9fc9df,0.00165);
 
-const $=id=>document.getElementById(id);
-const isTouch=matchMedia('(pointer:coarse)').matches;
-let lang='zh',firstPerson=false,inCar=false,missionDone=false,toastTimer;
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9bb9c8); scene.fog=new THREE.FogExp2(0x9bb9c8,0.00042);
-const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,10000);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
-$('game').appendChild(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1400);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+document.body.appendChild(renderer.domElement);
+const hemi=new THREE.HemisphereLight(0xd9efff,0x59634b,1.55); scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe1b5,3.1);
+sun.position.set(-95,150,85); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-180;sun.shadow.camera.right=180;
+sun.shadow.camera.top=180;sun.shadow.camera.bottom=-180;
+sun.shadow.bias=-0.00025;scene.add(sun);
+const fill=new THREE.DirectionalLight(0xb4d8ff,.55);fill.position.set(80,55,-90);scene.add(fill);
 
-scene.add(new THREE.HemisphereLight(0xd8edff,0x59634c,1.65));
-const sun=new THREE.DirectionalLight(0xffe4bf,3.1);sun.position.set(-350,520,220);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-450;sun.shadow.camera.right=450;sun.shadow.camera.top=450;sun.shadow.camera.bottom=-450;scene.add(sun);
-const mat=(color,rough=.85,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-const groundMat=mat(0x667c65),roadMat=mat(0x30373b,.96),sideMat=mat(0x9c9c91),lineMat=mat(0xe4d8a5),glassMat=new THREE.MeshStandardMaterial({color:0x5d8494,roughness:.24,metalness:.35});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(6200,6200),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.18;ground.receiveShadow=true;scene.add(ground);
-
-// Approx. 5.5 x 5.5 km world footprint (~30 km²). The prototype populates a representative central district.
-const WORLD=5500, BLOCK=260, ROAD=32;
-function box(parent,x,y,z,sx,sy,sz,material,shadow=true){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;parent.add(m);return m;}
-for(let i=-10;i<=10;i++){
- const p=i*BLOCK;
- box(scene,p,.01,0,ROAD,.04,WORLD,roadMat,false);
- box(scene,0,.015,p,WORLD,.04,ROAD,roadMat,false);
+const mat=(c,rough=.82,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+const concrete=mat(0xb8b6ad,.92), darkGlass=new THREE.MeshStandardMaterial({color:0x527889,metalness:.28,roughness:.18}),
+      roadPaint=mat(0xf4e8c8,.72), curbMat=mat(0x777a78,.9), roofMat=mat(0x686d70,.95);
+const asphalt=mat(0x343a40), sidewalk=mat(0xaaa9a1), white=mat(0xf1eee2), grass=mat(0x557c4b), glass= new THREE.MeshStandardMaterial({color:0x8ab6c9,metalness:.2,roughness:.25});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(620,620),grass); ground.rotation.x=-Math.PI/2; ground.position.y=-.12; ground.receiveShadow=true; scene.add(ground);
+function box(x,y,z,sx,sy,sz,m){let o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+const roads=[];
+for(let i=-5;i<=5;i++){
+ let p=i*48;
+ box(0,.0,p,620,.12,15,asphalt); box(p,.0,0,15,.12,620,asphalt);
+ // lane markings
+ for(let q=-290;q<300;q+=16){box(q,.08,p,7,.025,.22,white);box(p,.08,q,.22,.025,7,white)}
+ roads.push(p);
  // sidewalks
- box(scene,p-ROAD/2-3,.03,0,5,.08,WORLD,sideMat,false);box(scene,p+ROAD/2+3,.03,0,5,.08,WORLD,sideMat,false);
- box(scene,0,.03,p-ROAD/2-3,WORLD,.08,5,sideMat,false);box(scene,0,.03,p+ROAD/2+3,WORLD,.08,5,sideMat,false);
- // road dashed lane markers
- for(let z=-WORLD/2;z<WORLD/2;z+=36)box(scene,p,.045,z,0.35,.025,12,lineMat,false);
- for(let x=-WORLD/2;x<WORLD/2;x+=36)box(scene,x,.045,p,12,.025,.35,lineMat,false);
+ box(0,.04,p+9,620,.18,3,sidewalk);box(0,.04,p-9,620,.18,3,sidewalk);
+ box(p+9,.04,0,3,.18,620,sidewalk);box(p-9,.04,0,3,.18,620,sidewalk);
 }
-const buildingMats=[0xc5b7a2,0xb9c5c6,0xd2c9b7,0x9caeb0,0xb8a99a,0xaaaeb6].map(c=>mat(c,.88));
-const windowMats=[mat(0x45616a,.38,.2),mat(0xd1b987,.35,.1)];
-const buildings=[];
-for(let gx=-9;gx<=9;gx++)for(let gz=-9;gz<=9;gz++){
- if(Math.abs(gx)<2&&Math.abs(gz)<2)continue;
- const cx=gx*BLOCK+BLOCK/2,cz=gz*BLOCK+BLOCK/2;
- const count=1+(Math.abs(gx*7+gz*3)%3);
- for(let n=0;n<count;n++){
-  const x=cx+(n-(count-1)/2)*58+(Math.sin(gx*9+gz*3+n)*13),z=cz+(Math.cos(gz*7+gx*2+n)*34);
-  const w=42+(Math.abs(gx*11+gz*5+n*3)%28),d=42+(Math.abs(gz*9+gx*4+n)%28);
-  const h=18+(Math.abs(gx*13+gz*17+n*19)% (Math.abs(gx)+Math.abs(gz)<6?150:75));
-  const b=new THREE.Group();b.position.set(x,0,z);scene.add(b);
-  box(b,0,h/2,0,w,h,d,buildingMats[Math.abs(gx+gz+n)%buildingMats.length]);
-  // rooftop water tanks / parapets
-  box(b,0,h+1,0,w+1,2,d+1,mat(0x777b79),false);
-  if(h>65)box(b,0,h+5,0,w*.24,7,d*.24,mat(0x777e80),false);
-  // visible facade window bands
-  const rows=Math.min(12,Math.floor(h/9));
-  for(let r=0;r<rows;r++){
-   for(let col=-1;col<=1;col++){
-    const ww=w*.17,wx=col*w*.27,yy=5+r*8;
-    if(yy<h-3){box(b,wx,yy,d/2+.12,ww,3,.22,windowMats[(r+col+5)%2],false);box(b,wx,yy,-d/2-.12,ww,3,.22,windowMats[(r+col+6)%2],false);}
-   }
+
+// Crosswalks, stop lines, drains and lane separators give the streets a denser urban look.
+for(let p=-192;p<=192;p+=96){
+  for(let s of [-1,1]){
+    for(let n=0;n<7;n++){
+      box(p-10+n*3.2,.105,s*10,1.9,.035,5.4,roadPaint);
+      box(s*10,.105,p-10+n*3.2,5.4,.035,1.9,roadPaint);
+    }
+    box(p,.11,s*13,18,.04,.35,roadPaint);
+    box(s*13,.11,p, .35,.04,18,roadPaint);
   }
-  buildings.push({x,z,w,d,h});
+}
+
+const buildings=[];
+for(let x=-270;x<=270;x+=48)for(let z=-270;z<=270;z+=48){
+ if(Math.abs(x%96)<1||Math.abs(z%96)<1)continue;
+ const h=12+Math.random()*48,w=19+Math.random()*10,d=19+Math.random()*10;
+ const colors=[0xb9b4a8,0x9eabb0,0xd0c2a9,0x8e999d,0xc4c9c2];
+ const b=box(x,h/2,z,w,h,d,mat(colors[Math.floor(Math.random()*colors.length)])); buildings.push(b);
+ // window bands
+ for(let yy=4;yy<h-2;yy+=5){box(x,yy,z-d/2-.06,w*.78,.45,.08,glass);box(x,yy,z+d/2+.06,w*.78,.45,.08,glass)}
+ // facade window rhythm, roof parapet, rooftop water tanks and air-conditioning units
+ for(let yy=4;yy<h-2;yy+=5){
+   for(let xx=-w*.34;xx<=w*.34;xx+=4.2){
+     box(x+xx,yy,z-d/2-.12,1.05,1.45,.10,darkGlass);
+     box(x+xx,yy,z+d/2+.12,1.05,1.45,.10,darkGlass);
+   }
  }
+ box(x,h+.35,z,w+.6,.7,d+.6,roofMat);
+ if(h>24){
+   box(x+w*.22,h+1.4,z-d*.18,2.2,2.1,2.2,mat(0x9da6a8,.7));
+   box(x-w*.2,h+1.0,z+d*.18,3.2,1.0,2.1,mat(0x777f82,.75));
+ }
+ // subtle corner columns and shopfront glazing at street level
+ box(x-w/2-.08,2,z, .22,4.0,d+.2,concrete);
+ box(x+w/2+.08,2,z, .22,4.0,d+.2,concrete);
+ box(x,2,z-d/2-.18,w*.7,2.4,.12,darkGlass);
+
 }
-// Street trees and lamp posts along selected blocks
-const trunkMat=mat(0x59432e),leafMat=mat(0x315f45),lampMat=new THREE.MeshStandardMaterial({color:0x343a3d,metalness:.65,roughness:.4});
-for(let x=-2300;x<=2300;x+=130)for(const z of [-48,48]){
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.5,8,7),trunkMat);trunk.position.set(x,4,z);trunk.castShadow=true;scene.add(trunk);
- const crown=new THREE.Mesh(new THREE.SphereGeometry(5.5,8,7),leafMat);crown.position.set(x,10,z);crown.castShadow=true;scene.add(crown);
+function tree(x,z){let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,3,7),mat(0x76513a));trunk.position.set(x,1.5,z);scene.add(trunk);let crown=new THREE.Mesh(new THREE.SphereGeometry(2.3,8,7),mat(0x397247));crown.position.set(x,4,z);crown.castShadow=true;scene.add(crown)}
+for(let p=-288;p<=288;p+=24)for(let k=-288;k<=288;k+=48){tree(p,k+12);tree(k+12,p-12)}
+// Street lamps and utility poles along selected sidewalks.
+const lampMat=new THREE.MeshStandardMaterial({color:0xffe4a6,emissive:0xffb84a,emissiveIntensity:.25});
+for(let p=-240;p<=240;p+=48){
+  for(const side of [-1,1]){
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,7,8),mat(0x42494d));
+    pole.position.set(p,3.5,side*12);scene.add(pole);
+    const arm=box(p+1.0,6.8,side*12,2.1,.14,.14,mat(0x42494d));
+    const bulb=new THREE.Mesh(new THREE.SphereGeometry(.28,8,8),lampMat);bulb.position.set(p+2,6.55,side*12);scene.add(bulb);
+  }
 }
-for(let z=-2300;z<=2300;z+=145)for(const x of [-48,48]){
- const pole=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,8,7),lampMat);pole.position.set(x,4,z);scene.add(pole);
- const head=box(scene,x+1.5,8,z,3,.35,.8,mat(0xe3d6a8,.4),false);
+
+// traffic lights at selected intersections
+
+// V6: explorable residential home, metro station, civilian airport and fictional airfield.
+const interactables=[];
+function labelSprite(text,x,z,color="#173247"){
+ const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');
+ ctx.fillStyle="rgba(245,248,250,.92)";ctx.fillRect(8,8,496,112);ctx.strokeStyle=color;ctx.lineWidth=8;ctx.strokeRect(8,8,496,112);
+ ctx.fillStyle=color;ctx.font="bold 48px sans-serif";ctx.textAlign="center";ctx.fillText(text,256,82);
+ const tex=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));
+ sp.position.set(x,12,z);sp.scale.set(25,6,1);scene.add(sp);
 }
+function addPlace(x,z,w,d,h,color,name){
+ const base=box(x,h/2,z,w,h,d,mat(color,.82));labelSprite(name,x,z);
+ return base;
+}
+// A small walk-in home with a furnished interior.
+addPlace(24,24,25,18,8,0xc6a77c,"住宅區・林宅");
+box(24,0.18,24,23,.25,16,mat(0x9a8064));
+box(24,3.2,15,5,6.2,.5,mat(0x694b36)); // entrance marker
+// Interior furnishings are visible when entering the home.
+box(17,1.7,23,1,3.4,1,mat(0xeeeeea)); // fridge
+box(24,1.1,19,6,2.2,.45,mat(0x313c48)); // television
+box(24,2.2,18.72,4.9,1.35,.12,mat(0x142b3b)); // TV screen
+box(31,1.4,25,4,2.8,2,mat(0x8b6748)); // desk
+box(31,2.9,24.35,1.6,1.1,.15,mat(0x252c32)); // computer monitor
+box(31,2.9,24.22,1.35,.82,.08,mat(0x4a9fc4));
+box(24,0.15,29,12,.3,3,mat(0x7b6049)); // sofa
+// Metro station and a stylized train/platform.
+addPlace(96,0,28,18,7,0x9baeb7,"捷運站・中央站");
+box(96,.3,13,34,.5,5,mat(0x777d83)); // platform
+box(96,1.2,10,26,1.7,3.4,mat(0x2d657e)); // train
+for(let i=0;i<5;i++)box(86+i*5.1,1.25,8.25,3.5,1.0,.08,glass);
+box(96,2.3,10,25,.15,3,mat(0x30363b));
+// International airport terminal + runway.
+addPlace(220,-220,72,35,15,0x9daeb8,"國際機場");
+box(220,.08,-260,150,.16,16,asphalt);
+for(let i=0;i<16;i++)box(150+i*9.2,.18,-260,4,.05,.35,white);
+box(220,1.2,-220,45,2.4,2,glass);
+box(202,2.5,-220,1,5,1,mat(0xeeeeee)); // terminal tower
+// A fictional public aviation museum/airfield area, not a real military installation.
+addPlace(-220,220,65,34,12,0x7f929b,"航空展示園區");
+box(-220,.08,260,130,.16,14,asphalt);
+const displayPlane=new THREE.Group();
+const fuselage=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,18,12),mat(0xd9e0e4));fuselage.rotation.z=Math.PI/2;fuselage.position.y=2.8;displayPlane.add(fuselage);
+const wing=new THREE.Mesh(new THREE.BoxGeometry(5,.25,22),mat(0x8fa7b4));wing.position.y=2.5;displayPlane.add(wing);
+displayPlane.position.set(-220,0,220);scene.add(displayPlane);
+interactables.push(
+ {x:24,z:15,r:11,type:"home"},
+ {x:96,z:13,r:16,type:"metro"},
+ {x:220,z:-220,r:42,type:"airport"},
+ {x:-220,z:220,r:42,type:"airfield"}
+);
+const signals=[];
+for(const x of [-96,0,96])for(const z of [-96,0,96]){
+ box(x+10,3,z+10,.35,6,.35,mat(0x333333));
+ const lamp=box(x+10,5.5,z+10,.9,1.8,.7,mat(0x22bb55)); signals.push({mesh:lamp,phase:Math.random()*8});
+}
+function makeCar(color=0xd6dce0){
+ const g=new THREE.Group();
+ const paint=new THREE.MeshStandardMaterial({color,metalness:.58,roughness:.28});
+ const body=new THREE.Mesh(new THREE.BoxGeometry(4.1,1.25,2),paint);body.position.y=.9;body.castShadow=true;g.add(body);
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(1.25,.18,1.92),paint);hood.position.set(1.25,1.48,0);g.add(hood);
+ const top=new THREE.Mesh(new THREE.BoxGeometry(2.25,.9,1.65),glass);top.position.set(-.25,1.85,0);g.add(top);
+ const bumperMat=mat(0x25292b,.55);
+ for(const x of [-2.08,2.08]){const bumper=new THREE.Mesh(new THREE.BoxGeometry(.16,.28,2.04),bumperMat);bumper.position.set(x,.55,0);g.add(bumper)}
+ const headMat=new THREE.MeshStandardMaterial({color:0xfff1c8,emissive:0xffd27b,emissiveIntensity:.45});
+ for(const z of [-.68,.68]){const head=new THREE.Mesh(new THREE.BoxGeometry(.12,.22,.42),headMat);head.position.set(2.08,1.02,z);g.add(head)}
 
-// Convenience store landmark
-const store=new THREE.Group();store.position.set(95,0,95);scene.add(store);
-box(store,0,5,0,42,10,30,mat(0xe8e5d8));box(store,0,10.2,0,43,.8,31,mat(0x2c7c9d));
-box(store,0,6,15.3,40,2,.7,mat(0x246f9b));box(store,-9,5,15.8,12,6,.5,glassMat,false);box(store,9,5,15.8,12,6,.5,glassMat,false);
-const sign=box(store,0,10.9,0,24,1.2,1,mat(0x2c7c9d));sign.position.z=15.8;
-
-// Player avatar: capsule-like body and head, deliberately simple prototype placeholder.
-const player=new THREE.Group();scene.add(player);
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(1.0,2.1,4,8),mat(0x253b50));body.position.y=2.2;body.castShadow=true;player.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.72,12,10),mat(0xd6a77f));head.position.y=4.25;head.castShadow=true;player.add(head);
-const hair=new THREE.Mesh(new THREE.SphereGeometry(.75,10,8,0,Math.PI*2,0,Math.PI*.55),mat(0x292521));hair.position.y=4.48;player.add(hair);
-player.position.set(0,0,0);
-
-// A drivable placeholder sedan
-const car=new THREE.Group();scene.add(car);car.position.set(24,0,12);
-box(car,0,1.2,0,9,2.1,17,mat(0x9c3028,.35,.35));box(car,0,2.65,-.5,7.2,1.5,8,glassMat);
-for(const x of [-4.5,4.5])for(const z of [-5.5,5.5]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,.7,16),mat(0x17191b));wheel.rotation.z=Math.PI/2;wheel.position.set(x,1,z);car.add(wheel)}
-const carLight=mat(0xffe5a6,.3);box(car,-2.6,1.5,8.6,1.5,.45,.15,carLight,false);box(car,2.6,1.5,8.6,1.5,.45,.15,carLight,false);
-
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='v')toggleView();if(e.key.toLowerCase()==='e')interact();if(e.key==='Shift')keys.run=true});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')keys.run=false});
-let yaw=0,pitch=.18,moveX=0,moveY=0,runTouch=false;
-renderer.domElement.addEventListener('click',()=>{if(!isTouch&&!firstPerson)renderer.domElement.requestPointerLock?.()});
-document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0025;pitch=Math.max(-.35,Math.min(.65,pitch+e.movementY*.0018))}});
-let dragging=false,lastX=0,lastY=0;
-renderer.domElement.addEventListener('pointerdown',e=>{if(isTouch){dragging=true;lastX=e.clientX;lastY=e.clientY}});
-addEventListener('pointerup',()=>dragging=false);
-addEventListener('pointermove',e=>{if(dragging){yaw-=(e.clientX-lastX)*.005;pitch=Math.max(-.3,Math.min(.55,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY}});
-function toggleView(){firstPerson=!firstPerson;$('crosshair').style.display=firstPerson?'block':'none';toast(firstPerson?'第一人稱視角 / First-person view':'第三人稱視角 / Third-person view')}
-$('viewBtn').onclick=toggleView;$('viewTouch').onclick=toggleView;
-let toastT;function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').style.opacity=0,1900)}
+ for(const x of [-1.35,1.35])for(const z of [-1,1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,12),mat(0x17191b));w.rotation.x=Math.PI/2;w.position.set(x,.48,z);g.add(w)}
+ scene.add(g);return g;
+}
+// V7 character rig: separate head, torso, arms and legs with animated joints.
+function makeHuman(clothes=0x285d91,skin=0xd6a47d,pants=0x263544){
+ const g=new THREE.Group();
+ const shirt=mat(clothes,.88), skinMat=mat(skin,.9), trousers=mat(pants,.9), shoes=mat(0x20252a,.82);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.72,5,10),shirt);torso.position.y=1.42;torso.castShadow=true;g.add(torso);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.22,10),skinMat);neck.position.y=2.0;g.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),skinMat);head.scale.set(.88,1.12,.9);head.position.y=2.31;head.castShadow=true;g.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.295,14,9,0,Math.PI*2,0,Math.PI*.56),mat(0x292522));hair.position.set(0,2.39,-.015);g.add(hair);
+ const eyesMat=mat(0x242323);for(const x of [-.105,.105]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,8,6),eyesMat);eye.position.set(x,2.34,.246);g.add(eye)}
+ const arms=[],legs=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.49,1.78,0);
+  const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.48,4,8),shirt);upper.position.y=-.28;arm.add(upper);
+  const fore=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.42,4,8),skinMat);fore.position.y=-.72;arm.add(fore);g.add(arm);arms.push(arm);
+  const leg=new THREE.Group();leg.position.set(side*.22,.92,0);
+  const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.43,4,8),trousers);thigh.position.y=-.25;leg.add(thigh);
+  const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.125,.42,4,8),trousers);shin.position.y=-.67;leg.add(shin);
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(.25,.13,.42),shoes);foot.position.set(0,-.94,.09);leg.add(foot);g.add(leg);legs.push(leg);
+ }
+ g.userData={arms,legs};return g;
+}
+const player=makeHuman();scene.add(player);player.position.set(3,0,3);
+const playerCar=makeCar(0x1976b9);playerCar.position.set(7,0,3);playerCar.visible=false;
+let driving=false,third=true,heading=0,speed=0,day=1;
+const traffic=[];
+for(let i=0;i<18;i++){let car=makeCar([0xe5e5e5,0x333b46,0xc03b32,0xd7b34b,0x276a9c][i%5]);let lane=i%2? -3.5:3.5;let row=(Math.floor(i/2)-4)*48;car.position.set(i%2?row:lane,0,i%2?lane:row);car.rotation.y=i%2?Math.PI/2:0;traffic.push({car,axis:i%2?'x':'z',dir:i%3?1:-1})}
+const walkers=[];
+for(let i=0;i<30;i++){let g=makeHuman([0xc27a4a,0x3d6594,0x4c7954,0x9a5b88,0x9b8b54][i%5], [0xd5a27b,0x9b6849,0xf0c6a0][i%3], [0x30343b,0x4b5360,0x394b40][i%3]);scene.add(g);let a=i%2? 'x':'z';g.position.set(a==='x'?(Math.random()-.5)*480:((Math.floor(Math.random()*9)-4)*48+12),0,a==='z'?(Math.random()-.5)*480:((Math.floor(Math.random()*9)-4)*48+12));walkers.push({g,a,dir:Math.random()>.5?1:-1,phase:Math.random()*Math.PI*2})}
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='v')third=!third});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let drag=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX});addEventListener('pointerup',()=>drag=false);addEventListener('pointermove',e=>{if(drag){heading-=(e.clientX-lastX)*.006;lastX=e.clientX}});
+let insideHome=false,metroStop=0,tvOn=false,pcOn=false;
+function showWorld(title,body){document.getElementById('world-title').textContent=title;document.getElementById('world-body').innerHTML=body;document.getElementById('world-panel').classList.add('open');}
 function interact(){
- if(!inCar&&player.position.distanceTo(car.position)<17){inCar=true;player.visible=false;toast('已上車 / Entered vehicle');return}
- if(inCar){inCar=false;player.visible=true;player.position.copy(car.position).add(new THREE.Vector3(10,0,0));toast('已下車 / Exited vehicle');return}
- if(!missionDone&&player.position.distanceTo(store.position)<38){missionDone=true;$('mission').innerHTML='<b>任務完成 / MISSION COMPLETE</b><br>已抵達便利商店！獲得 $500。<br>Convenience store reached! +$500.';toast('任務完成 +$500 / Mission complete');return}
- toast('靠近車輛或便利商店即可互動 / Move closer to interact');
-}
-$('interactBtn').onclick=interact;$('langBtn').onclick=()=>{lang=lang==='zh'?'en':'zh';$('langBtn').textContent=lang==='zh'?'中 / EN':'EN / 中';$('mission').innerHTML=lang==='zh'?'<b>目前目標 / OBJECTIVE</b><br>探索城市，前往便利商店。<br>Explore the city and visit the convenience store.':'<b>OBJECTIVE</b><br>Explore the city and visit the convenience store.'};
-$('runBtn').onpointerdown=()=>runTouch=true;$('runBtn').onpointerup=()=>runTouch=false;$('runBtn').onpointerleave=()=>runTouch=false;
-$('jumpBtn').onclick=()=>{player.position.y=2;setTimeout(()=>player.position.y=0,280)};
-const stick=$('stick'),nub=$('nub');let stickOn=false;
-stick.addEventListener('pointerdown',e=>{stickOn=true;stick.setPointerCapture(e.pointerId);stickMove(e)});
-stick.addEventListener('pointermove',e=>{if(stickOn)stickMove(e)});
-stick.addEventListener('pointerup',()=>{stickOn=false;moveX=moveY=0;nub.style.left='32px';nub.style.top='32px'});
-function stickMove(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),m=35;if(l>m){dx=dx/l*m;dy=dy/l*m}moveX=dx/m;moveY=dy/m;nub.style.left=(32+dx)+'px';nub.style.top=(32+dy)+'px'}
-
-const clockStart=performance.now();let last=clockStart;
-function frame(now){
- const dt=Math.min((now-last)/1000,.04);last=now;
- const active=inCar?car:player;
- const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-moveY;
- const side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+moveX;
- const speed=inCar?48:((keys.run||runTouch)?18:9);
- if(Math.abs(forward)+Math.abs(side)>.02){
-  const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
-  const dx=(fx*forward+rx*side)*speed*dt,dz=(fz*forward+rz*side)*speed*dt;
-  if(inCar){car.position.x+=dx;car.position.z+=dz;car.rotation.y=yaw;player.position.copy(car.position)}
-  else{player.position.x+=dx;player.position.z+=dz;player.rotation.y=Math.atan2(dx,dz)}
+ if(driving){driving=false;player.visible=true;player.position.copy(playerCar.position);player.position.x+=4;playerCar.visible=false;speed=0;document.getElementById('msg').textContent='已下車';return}
+ const pos=player.position;
+ if(insideHome){
+   if(Math.hypot(pos.x-24,pos.z-19)<7){tvOn=!tvOn;showWorld('客廳電視',`<div class="tv-screen">${tvOn?'▶ 正在播放：城市新聞':'電視已關閉'}</div><p>按 E 可開啟或關閉電視。</p>`);return}
+   if(Math.hypot(pos.x-31,pos.z-24)<6){pcOn=!pcOn;showWorld('家用電腦',`<div class="tv-screen">${pcOn?'CITY DESKTOP　｜　桌面已啟動':'電腦已關機'}</div><p>這是遊戲內桌面介面，可查看虛構城市資訊。</p>`);return}
+   if(Math.hypot(pos.x-24,pos.z-32)<7){insideHome=false;pos.set(24,0,10);document.getElementById('msg').textContent='已離開住宅';return}
  }
- const target=inCar?car.position:player.position;
- const desired=new THREE.Vector3();
- if(firstPerson){desired.set(target.x,target.y+4.1,target.z);camera.position.lerp(desired,.25);camera.rotation.set(pitch,yaw,0,'YXZ')}
- else{desired.set(target.x+Math.sin(yaw)*15,target.y+8+pitch*8,target.z+Math.cos(yaw)*15);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target.x,target.y+2.3,target.z)}
- // simple sun-time cycle
- const day=(Math.sin((now-clockStart)/90000*Math.PI*2-.8)+1)/2;
- sun.intensity=1.0+day*2.2;scene.background.setHSL(.55,.28,.35+day*.32);scene.fog.color.copy(scene.background);
- const mins=Math.floor(((now-clockStart)/1000*3+8*60)%1440),hh=String(Math.floor(mins/60)).padStart(2,'0'),mm=String(mins%60).padStart(2,'0');
- $('stats').innerHTML=`💰 $500　📍 ${Math.round(target.x)}m, ${Math.round(target.z)}m<br>${hh}:${mm}　${inCar?'🚗 駕駛中 / Driving':'🚶 探索中 / Exploring'}<br>地圖規模 / World: ~30 km²`;
- renderer.render(scene,camera);requestAnimationFrame(frame);
+ for(const a of interactables){if(Math.hypot(pos.x-a.x,pos.z-a.z)<a.r){
+   if(a.type==='home'){insideHome=true;pos.set(24,0,24);showWorld('林宅・住宅內部',`<p>歡迎回家！你可以在客廳操作電視、在書桌操作電腦，也可以走到後門離開。</p><div class="world-actions"><button id="tv-btn">📺 操作電視</button><button id="pc-btn">💻 操作電腦</button></div>`);document.getElementById('tv-btn').onclick=()=>{tvOn=!tvOn;showWorld('客廳電視',`<div class="tv-screen">${tvOn?'▶ 城市新聞播放中':'電視已關閉'}</div><p>電視狀態已切換。</p>`)};document.getElementById('pc-btn').onclick=()=>{pcOn=!pcOn;showWorld('家用電腦',`<div class="tv-screen">${pcOn?'CITY DESKTOP　｜　已開機':'電腦已關機'}</div><p>電腦可顯示遊戲內城市資訊。</p>`)};return}
+   if(a.type==='metro'){metroStop=1-metroStop;pos.set(metroStop?112:96,0,metroStop?30:13);showWorld('捷運中央線',`<p>列車已抵達${metroStop?'河岸站':'中央站'}。這是原型中的簡化站點接駁。</p><p>目前可在中央站與河岸站之間體驗搭乘。</p>`);return}
+   if(a.type==='airport'){showWorld('國際機場',`<p>歡迎來到國際機場航廈！可以在航廈外圍參觀、拍照與探索。</p><p>目前為可探索的場景原型，尚未加入航班與登機系統。</p>`);return}
+   if(a.type==='airfield'){showWorld('航空展示園區',`<p>這裡是虛構的航空展示園區，可參觀展示飛機與跑道景觀。</p><p>目前不包含真實軍事設施、武器或作戰操作內容。</p>`);return}
+ }}
+ if(player.position.distanceTo(playerCar.position)<9){driving=true;player.visible=false;playerCar.visible=true;document.getElementById('msg').textContent='已上車：使用 WASD 駕駛';}
+ else document.getElementById('msg').textContent='靠近住宅、捷運站、機場或藍色汽車，再按 E 互動。';
 }
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
-$('loading').style.display='none';toast('歡迎來到台灣城市！ / Welcome!');
-requestAnimationFrame(frame);
-</script></body></html>
+document.getElementById('world-close').onclick=()=>document.getElementById('world-panel').classList.remove('open');
+document.getElementById('interact').onclick=interact;document.getElementById('view').onclick=()=>third=!third;document.getElementById('run').onpointerdown=()=>keys.shift=true;document.getElementById('run').onpointerup=()=>keys.shift=false;
+document.querySelectorAll('[data-key]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();keys[b.dataset.key]=true};b.onpointerup=b.onpointerleave=()=>keys[b.dataset.key]=false});
+
+// In-game smartphone: a self-contained fictional operating system.
+const phone=document.getElementById('phone');
+const phoneContent=document.getElementById('phone-content');
+const phoneTitle=document.getElementById('phone-title');
+const homeMarkup=phoneContent.innerHTML;
+let activePhoneApp='home';
+function openPhone(){phone.classList.add('open');phone.setAttribute('aria-hidden','false');showPhoneHome();}
+function closePhone(){phone.classList.remove('open');phone.setAttribute('aria-hidden','true');}
+function showPhoneHome(){activePhoneApp='home';phoneTitle.textContent='台灣城市 OS';phoneContent.innerHTML=homeMarkup;wirePhoneApps();}
+function phonePage(title,body){phoneTitle.textContent=title;phoneContent.innerHTML=`<button class="phone-back" id="phone-back">← 主畫面</button>${body}`;document.getElementById('phone-back').onclick=showPhoneHome;}
+function wirePhoneApps(){
+ phoneContent.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>openPhoneApp(b.dataset.app));
+}
+function openPhoneApp(app){
+ activePhoneApp=app;
+ if(app==='messages') phonePage('訊息',`
+  <div class="phone-card"><b>📩 市政府服務通知</b><p>歡迎來到台灣城市！城市地圖已更新，祝你探索愉快。</p><span class="phone-muted">今天 09:12</span></div>
+  <div class="phone-card"><b>🏪 便利商店</b><p>附近門市歡迎光臨，記得查看地圖尋找位置。</p><span class="phone-muted">今天 08:45</span></div>
+  <div class="phone-card"><b>🚗 交通資訊</b><p>市區道路目前正常通行，請留意路口號誌。</p></div>`);
+ else if(app==='map') phonePage('城市地圖',`
+  <div class="phone-map"><span class="phone-pin">📍</span></div>
+  <div class="phone-card"><b>目前位置</b><p>台灣城市・中央生活圈</p><span class="phone-muted">示意地圖，非即時導航</span></div>
+  <button class="phone-action" id="map-mark">標記目前位置</button> <button class="phone-action" id="open-full-map">開啟完整地圖</button><p id="map-result" class="phone-muted"></p><div class="phone-card"><b>探索地點</b><p>住宅區・中央捷運站・國際機場・航空展示園區</p><span class="phone-muted">靠近地點後按 E 互動</span></div>`);
+ else if(app==='contacts') phonePage('聯絡人',`
+  <div class="phone-card">👤 <b>林先生</b><p class="phone-muted">城市服務中心</p></div>
+  <div class="phone-card">👤 <b>便利商店客服</b><p class="phone-muted">生活服務</p></div>
+  <div class="phone-card">👤 <b>交通資訊台</b><p class="phone-muted">道路與公車資訊</p></div>`);
+ else if(app==='wallet') phonePage('城市錢包',`
+  <div class="phone-welcome"><small>遊戲內虛擬餘額</small><h3>$ 2,500</h3><div>台灣城市幣</div></div>
+  <div class="phone-card"><b>最近紀錄</b><p>便利商店　－ $ 0</p><p>新手市民禮　＋ $ 2,500</p></div>
+  <span class="phone-muted">僅供遊戲情境使用，沒有真實支付功能。</span>`);
+ else if(app==='camera') phonePage('相機',`
+  <div class="phone-card" style="text-align:center;padding:30px 12px;background:linear-gradient(145deg,#253e50,#829ba7);color:white">
+   <div style="font-size:54px">📷</div><b>城市快拍</b><p>把目前城市景色留在你的遊戲回憶中。</p>
+  </div><button class="phone-action" id="camera-shot">拍攝遊戲紀念照</button><p id="camera-result" class="phone-muted"></p>`);
+ else if(app==='settings') phonePage('系統設定',`
+  <div class="phone-card phone-row"><span><b>深色模式</b><br><span class="phone-muted">手機介面外觀</span></span><input class="phone-toggle" id="dark-toggle" type="checkbox"></div>
+  <div class="phone-card phone-row"><span><b>通知</b><br><span class="phone-muted">遊戲內通知提示</span></span><input class="phone-toggle" id="notify-toggle" type="checkbox" checked></div>
+  <div class="phone-card"><b>關於本機</b><p>台灣城市 OS 1.0</p><span class="phone-muted">虛構遊戲手機系統</span></div>`);
+ if(app==='map'){document.getElementById('map-mark').onclick=()=>document.getElementById('map-result').textContent='已標記目前位置';document.getElementById('open-full-map').onclick=()=>{closePhone();openMap();};}
+ if(app==='camera') document.getElementById('camera-shot').onclick=()=>document.getElementById('camera-result').textContent='已建立遊戲內快拍紀錄！';
+ if(app==='settings') document.getElementById('dark-toggle').onchange=e=>{document.querySelector('.phone-screen').style.background=e.target.checked?'linear-gradient(155deg,#1d2b36,#263c4a)':'linear-gradient(155deg,#dcecf5,#eef3f6 55%,#cbdce7)';document.querySelector('.phone-screen').style.color=e.target.checked?'#eef6fa':'#142331';};
+}
+document.getElementById('phone-launch').onclick=openPhone;
+document.getElementById('phone-close').onclick=closePhone;
+phone.addEventListener('click',e=>{if(e.target===phone)closePhone();});
+addEventListener('keydown',e=>{if(e.key==='Escape')closePhone();});
+function updatePhoneClock(){const d=new Date();document.getElementById('phone-time').textContent=d.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});}
+updatePhoneClock();setInterval(updatePhoneClock,15000);
+wirePhoneApps();
+
+let clock=new THREE.Clock();
+let weatherMode=0, timeOfDay=0.28;
+
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);
+ // signals cycle
+ for(const s of signals){s.phase+=dt;s.mesh.material.color.setHex((Math.floor(s.phase/4)%2)===0?0x22bb55:0xcc3333)}
+ // pedestrian & traffic movement
+ for(const w of walkers){w.g.position[w.a]+=w.dir*1.8*dt;w.phase+=dt*3.2;w.g.rotation.y=w.a==='x'?(w.dir>0?Math.PI/2:-Math.PI/2):(w.dir>0?0:Math.PI);const swing=Math.sin(w.phase)*.32;w.g.userData.legs[0].rotation.x=swing;w.g.userData.legs[1].rotation.x=-swing;w.g.userData.arms[0].rotation.x=-swing*.7;w.g.userData.arms[1].rotation.x=swing*.7;if(Math.abs(w.g.position[w.a])>285)w.dir*=-1}
+ for(const t of traffic){t.car.position[t.axis]+=t.dir*11*dt;if(Math.abs(t.car.position[t.axis])>300)t.car.position[t.axis]=-300}
+ const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+ if(driving){speed+=(forward*22-side*0)*dt;speed*=Math.pow(.94,dt*60);if(keys.s||keys.arrowdown)speed*=.97;playerCar.rotation.y=heading;playerCar.position.x+=Math.sin(heading)*speed*dt;playerCar.position.z+=Math.cos(heading)*speed*dt;playerCar.position.x+=side*Math.cos(heading)*speed*.45*dt;playerCar.position.z-=side*Math.sin(heading)*speed*.45*dt;}
+ else {const moving=forward!==0||side!==0;const sprint=!!keys.shift;let v=sprint?23:8.5;const norm=Math.hypot(forward,side)||1;const dx=(Math.sin(heading)*forward+Math.cos(heading)*side)/norm*v*dt,dz=(Math.cos(heading)*forward-Math.sin(heading)*side)/norm*v*dt;player.position.x+=dx;player.position.z+=dz;player.rotation.y=heading;const gait=clock.elapsedTime*(sprint?13:8);const swing=moving?Math.sin(gait)*(sprint?.78:.48):0;player.userData.legs[0].rotation.x=swing;player.userData.legs[1].rotation.x=-swing;player.userData.arms[0].rotation.x=-swing*.72;player.userData.arms[1].rotation.x=swing*.72;player.position.y=moving?Math.abs(Math.sin(gait*2))*(sprint?.075:.035):0;}
+ const target=driving?playerCar.position:player.position;
+ const dist=third?(driving?15:11):.25;
+ const camPos=new THREE.Vector3(target.x-Math.sin(heading)*dist,target.y+(third?7:2.3),target.z-Math.cos(heading)*dist);
+ camera.position.lerp(camPos,.12);camera.lookAt(target.x,target.y+(driving?1.5:1.5),target.z);
+ document.getElementById('mode').textContent=driving?'駕駛中':'步行中';
+ if(mapPanel.classList.contains('open'))updateMapMarker();
+ // A subtle real-time sun arc and atmospheric color shift.
+ timeOfDay=(timeOfDay+dt*.0025)%1;
+ const sunHeight=Math.sin(timeOfDay*Math.PI*2-Math.PI/2);
+ sun.position.set(-95+Math.cos(timeOfDay*Math.PI*2)*45,Math.max(18,70+sunHeight*90),85);
+ sun.intensity=.75+Math.max(0,sunHeight)*2.45;
+ hemi.intensity=.85+Math.max(0,sunHeight)*.9;
+ const skyColor=new THREE.Color().setHSL(.56,.34,.30+Math.max(0,sunHeight)*.28);
+ scene.background.copy(skyColor);scene.fog.color.copy(skyColor);
+ renderer.render(scene,camera);
+}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+animate();
+</script>
+</body></html>
