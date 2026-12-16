@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>台灣城市：自由人生 V8</title>
+<title>台灣城市：自由人生 V10｜高畫質開放世界</title>
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
 canvas{display:block}#hud{position:fixed;top:12px;left:12px;z-index:3;background:#101820cc;padding:10px 13px;border:1px solid #ffffff30;border-radius:12px;line-height:1.55;font-size:13px}
@@ -58,25 +58,30 @@ canvas{display:block}#hud{position:fixed;top:12px;left:12px;z-index:3;background
 .map-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.map-head h2{margin:4px 0}.map-head button,.map-actions button{border:0;border-radius:10px;background:#244e69;color:white;padding:10px 13px;font-weight:700}
 #city-map{width:100%;height:auto;display:block;border-radius:14px;background:#d5e5d8;touch-action:pan-y}
 .map-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin:9px 2px;color:#294556}.map-legend span{display:flex;align-items:center;gap:4px}.map-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
-.map-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.map-status{font-size:12px;color:#536d7a;margin-top:8px}
+.map-place{cursor:pointer}.map-place:hover circle{stroke:#f2a900;stroke-width:6}.map-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.map-status{font-size:12px;color:#536d7a;margin-top:8px}
 #world-panel{display:none;position:fixed;z-index:25;inset:0;background:#0009;align-items:center;justify-content:center;padding:16px}
 #world-panel.open{display:flex}.world-card{width:min(430px,94vw);max-height:82vh;overflow:auto;background:#f3f6f8;color:#172633;border-radius:22px;padding:20px;box-shadow:0 20px 70px #0009}
 .world-card h2{margin:0 0 8px}.world-card p{line-height:1.6}.world-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .world-actions button,.world-close{border:0;border-radius:12px;padding:12px;background:#244e69;color:white;font-weight:700}
 .world-close{background:#d9e2e8;color:#1b3444;margin-top:12px;width:100%}
 .tv-screen{height:95px;background:#142c3d;color:#9de6ff;border-radius:9px;display:grid;place-items:center;font-weight:800;margin:10px 0}
+#visual-controls{position:fixed;right:14px;top:164px;z-index:10;display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;max-width:260px}
+#visual-controls button{border:1px solid #ffffff66;border-radius:12px;background:#142b3ddd;color:#fff;padding:9px 11px;font-size:12px;font-weight:800;backdrop-filter:blur(8px)}
+#visual-note{position:fixed;right:14px;top:208px;z-index:9;color:#fff;background:#101820bb;border-radius:10px;padding:6px 9px;font-size:10px;max-width:220px;text-align:right}
+@media(max-width:800px){#visual-controls{top:153px;right:10px;max-width:190px}#visual-controls button{padding:8px;font-size:11px}#visual-note{top:198px;right:10px;max-width:170px}}
 </style>
 </head>
 <body>
-<div id="hud"><b>台灣城市：自由人生 V8</b><br><span id="mode">步行中</span>｜<span id="weather">晴天</span><br>探索：住宅／電視／電腦／捷運／機場<br>行人：街道漫步｜車流：自動行駛</div>
-<div id="help">電腦操作<br>WASD／方向鍵：移動<br>滑鼠拖曳：轉視角<br>E：互動／上車下車<br>V：切換視角<br>Shift：快速衝刺（23）<br>V7 人物動作升級｜平板：使用畫面按鈕</div>
-<div id="msg">V8 地圖與人物升級版｜按住 Shift 或「衝刺」快速奔跑：住宅、捷運、機場</div>
+<div id="hud"><b>台灣城市：自由人生 V10</b><br><span id="mode">步行中</span>｜<span id="weather">晴天</span><br>探索：城區／勢力／國家公園／機場<br><span id="faction-hud">勢力聲望：0</span></div>
+<div id="help">電腦操作<br>WASD／方向鍵：移動<br>滑鼠拖曳：轉視角<br>E：互動／進出建築／上車下車<br>V：切換視角<br>Shift：快速衝刺（23）<br>V11 建築室內探索｜平板：使用畫面按鈕</div>
+<div id="msg">V11 可進入建築｜靠近入口按 E 進入，走到出口按 E 離開</div>
 <div id="touch">
  <div class="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div>
  <div class="buttons"><button id="interact">E</button><button id="view">V</button><button id="run">衝刺</button></div>
 </div>
 
 <button id="map-launch">🗺️ 城市地圖</button>
+<div id="visual-controls"><button id="quality-toggle">畫質：平衡</button><button id="time-toggle">🌤️ 時段：自動</button></div><div id="visual-note">V10 視覺設定｜高畫質可能降低 iPad 流暢度</div>
 <button id="phone-launch" aria-label="開啟手機"><span class="mini-phone"></span> 手機</button>
 <div id="phone" aria-hidden="true">
  <div class="phone-shell">
@@ -102,7 +107,7 @@ canvas{display:block}#hud{position:fixed;top:12px;left:12px;z-index:3;background
  </div>
 </div>
 
-<div id="map-panel"><div class="map-card"><div class="map-head"><div><h2>台灣城市｜開放世界地圖</h2><small>互動地圖・玩家位置會即時更新</small></div><button id="map-close">✕ 關閉</button></div>
+<div id="map-panel"><div class="map-card"><div class="map-head"><div><h2>台灣城市｜60 km² 開放世界地圖</h2><small>城區、勢力據點、國家公園・玩家位置即時更新</small></div><button id="map-close">✕ 關閉</button></div>
 <svg id="city-map" viewBox="0 0 600 600" role="img" aria-label="遊戲城市地圖">
 <defs><pattern id="blocks" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#dce8dc"/><path d="M0 0H34M0 0V34" stroke="#b9cdbd" stroke-width="2"/></pattern></defs>
 <rect width="600" height="600" fill="url(#blocks)"/><path d="M0 80 Q140 130 220 80 T600 105 L600 0 0 0Z" fill="#a8cfe0"/><path d="M0 470 Q150 430 255 475 T600 445 L600 600 0 600Z" fill="#a8cfe0"/>
@@ -115,8 +120,19 @@ canvas{display:block}#hud{position:fixed;top:12px;left:12px;z-index:3;background
 <g class="map-place" data-x="-220" data-z="220"><circle cx="87" cy="513" r="15" fill="#fff" stroke="#398052" stroke-width="4"/><text x="87" y="541" fill="#173142">航空展示園區</text></g>
 <text x="300" y="255" fill="#294f67" font-size="18">市中心</text><text x="480" y="390" fill="#294f67">商業區</text><text x="145" y="425" fill="#294f67">中央公園</text><text x="300" y="580" fill="#315e78">海濱生活圈</text></g>
 <circle id="player-map-dot" cx="323" cy="323" r="9" fill="#ed4141" stroke="#fff" stroke-width="4"><animate attributeName="r" values="8;12;8" dur="1.4s" repeatCount="indefinite"/></circle><text id="player-map-label" x="338" y="316" font-size="13" font-weight="800" fill="#b52b2b">你的位置</text>
+<g font-family="system-ui,sans-serif" font-size="12" font-weight="800" text-anchor="middle">
+<path d="M25 25L210 25L210 205L25 205Z" fill="#83ad70" opacity=".55" stroke="#47734a" stroke-width="3"/><text x="116" y="55" fill="#214d32">翠峰國家公園</text>
+<path d="M390 390L575 390L575 565L390 565Z" fill="#d7bd91" opacity=".55" stroke="#a27a42" stroke-width="3"/><text x="485" y="418" fill="#704a24">港灣工業區</text>
+<path d="M390 205L575 205L575 365L390 365Z" fill="#e6b9a2" opacity=".55" stroke="#b36a50" stroke-width="3"/><text x="480" y="232" fill="#713c2d">文創商業區</text>
+<path d="M25 390L205 390L205 565L25 565Z" fill="#b9d8e2" opacity=".5" stroke="#5c91a5" stroke-width="3"/><text x="115" y="418" fill="#315d70">海濱生活區</text>
+<g class="map-place" data-x="-220" data-z="-220"><circle cx="116" cy="116" r="12" fill="#2f8248" stroke="white" stroke-width="3"/><text x="116" y="140" fill="#214d32">國家公園</text></g>
+<g class="map-place" data-x="-145" data-z="145"><circle cx="150" cy="470" r="9" fill="#9b5b9b" stroke="white" stroke-width="3"/><text x="150" y="490" fill="#633d69">星港社群</text></g>
+<g class="map-place" data-x="145" data-z="145"><circle cx="455" cy="470" r="9" fill="#d18b36" stroke="white" stroke-width="3"/><text x="455" y="490" fill="#80521e">山城聯盟</text></g>
+<g class="map-place" data-x="-145" data-z="-145"><circle cx="150" cy="150" r="9" fill="#397eaa" stroke="white" stroke-width="3"/><text x="150" y="173" fill="#285b7d">河岸夥伴</text></g>
+</g>
 </svg><div class="map-legend"><span><i class="map-dot" style="background:#ed4141"></i>玩家位置</span><span>🔵 捷運路線</span><span>🟢 探索路線</span><span>✈️ 機場</span><span>🏠 住宅</span></div>
-<div class="map-actions"><button id="map-center">定位玩家</button><button id="map-tour">遊玩流程導覽</button></div><div id="map-status" class="map-status">地圖範圍約 620 × 620 遊戲單位；點選地點可查看座標。</div></div></div>
+
+<div class="map-actions"><button id="map-center">定位玩家</button><button id="map-tour">遊玩流程導覽</button></div><div id="map-status" class="map-status">地圖規劃面積約 60 km²（7.75 × 7.75 公里）；點選地點查看座標。</div></div></div>
 <div id="world-panel"><div class="world-card"><h2 id="world-title">城市互動</h2><div id="world-body"></div><button class="world-close" id="world-close">關閉</button></div></div>
 
 <script type="module">
@@ -131,32 +147,47 @@ document.getElementById('map-launch').onclick=openMap;
 document.getElementById('map-close').onclick=closeMap;
 document.getElementById('map-center').onclick=()=>{updateMapMarker();mapStatus.textContent='已定位目前玩家位置。';};
 document.querySelectorAll('.map-place').forEach(el=>el.addEventListener('click',()=>{mapStatus.textContent=`${el.querySelector('text').textContent}｜遊戲座標 X ${el.dataset.x}、Z ${el.dataset.z}。靠近地點後按 E 互動。`;}));
-document.getElementById('map-tour').onclick=()=>{mapStatus.textContent='遊玩流程：① 在住宅區熟悉移動與衝刺 → ② 前往中央捷運站體驗接駁 → ③ 到國際機場探索航廈 → ④ 前往航空展示園區拍照。按住 Shift 可衝刺，按 E 互動，按 V 切換視角。';};
+document.getElementById('map-tour').onclick=()=>{mapStatus.textContent='遊玩流程：① 探索住宅與市中心 → ② 到勢力據點加入社群、完成社區任務 → ③ 前往翠峰國家公園探索森林步道與湖泊 → ④ 參觀商業區、港灣區、機場。按 E 互動，按 V 切換視角。';};
 function updateMapMarker(){if(!player)return;const pos=(typeof driving!=='undefined'&&driving)?playerCar.position:player.position;const x=Math.max(0,Math.min(600,(pos.x+310)/620*600));const y=Math.max(0,Math.min(600,(pos.z+310)/620*600));mapDot.setAttribute('cx',x);mapDot.setAttribute('cy',y);mapLabel.setAttribute('x',Math.min(510,x+13));mapLabel.setAttribute('y',Math.max(18,y-12));}
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9fc9df);
-scene.fog=new THREE.FogExp2(0x9fc9df,0.00165);
-
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1400);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.12;
 document.body.appendChild(renderer.domElement);
-const hemi=new THREE.HemisphereLight(0xd9efff,0x59634b,1.55); scene.add(hemi);
+const hemi=new THREE.HemisphereLight(0xd9efff,0x59634b,1.75); scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffe1b5,3.1);
 sun.position.set(-95,150,85); sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
+sun.shadow.mapSize.set(1536,1536);
 sun.shadow.camera.left=-180;sun.shadow.camera.right=180;
 sun.shadow.camera.top=180;sun.shadow.camera.bottom=-180;
 sun.shadow.bias=-0.00025;scene.add(sun);
 const fill=new THREE.DirectionalLight(0xb4d8ff,.55);fill.position.set(80,55,-90);scene.add(fill);
 
 const mat=(c,rough=.82,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+// V10: distant mountain silhouette and layered procedural cloud banks add depth to the skyline.
+const distantMat=[mat(0x78968b),mat(0x668879),mat(0x8aa397)];
+for(let i=0;i<34;i++){
+ const a=i/34*Math.PI*2, r=285+(i%4)*16, h=24+(i%7)*7;
+ const m=new THREE.Mesh(new THREE.ConeGeometry(18+(i%5)*5,h,7),distantMat[i%3]);
+ m.position.set(Math.cos(a)*r,h*.42,Math.sin(a)*r);m.scale.z=1.35;m.receiveShadow=true;scene.add(m);
+}
+const cloudGroups=[];
+for(let i=0;i<13;i++){
+ const g=new THREE.Group();const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.72});
+ for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(7+(j%2)*2,10,8),cloudMat);puff.position.set((j-1.5)*7,Math.sin(j*1.7)*1.5,(j%2)*3);puff.scale.y=.42;g.add(puff);}
+ g.position.set((i*83)%560-280,76+(i%4)*9,(i*137)%560-280);g.userData.drift=.7+(i%4)*.18;scene.add(g);cloudGroups.push(g);
+}
+
+scene.background=new THREE.Color(0x9fc9df);
+scene.fog=new THREE.FogExp2(0x9fc9df,0.00165);
+
+
 const concrete=mat(0xb8b6ad,.92), darkGlass=new THREE.MeshStandardMaterial({color:0x527889,metalness:.28,roughness:.18}),
       roadPaint=mat(0xf4e8c8,.72), curbMat=mat(0x777a78,.9), roofMat=mat(0x686d70,.95);
 const asphalt=mat(0x343a40), sidewalk=mat(0xaaa9a1), white=mat(0xf1eee2), grass=mat(0x557c4b), glass= new THREE.MeshStandardMaterial({color:0x8ab6c9,metalness:.2,roughness:.25});
@@ -212,7 +243,13 @@ for(let x=-270;x<=270;x+=48)for(let z=-270;z<=270;z+=48){
  box(x,2,z-d/2-.18,w*.7,2.4,.12,darkGlass);
 
 }
-function tree(x,z){let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,3,7),mat(0x76513a));trunk.position.set(x,1.5,z);scene.add(trunk);let crown=new THREE.Mesh(new THREE.SphereGeometry(2.3,8,7),mat(0x397247));crown.position.set(x,4,z);crown.castShadow=true;scene.add(crown)}
+function tree(x,z){
+ let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.48,3.5,8),mat(0x76513a));trunk.position.set(x,1.75,z);trunk.castShadow=true;scene.add(trunk);
+ const foliage=mat(0x397247,.96);
+ for(const [ox,oy,oz,scale] of [[0,4.1,0,1],[1.25,4.25,.15,.72],[-1.1,4.0,-.2,.78],[.1,5.15,.1,.68]]){
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(2.15,9,8),foliage);crown.position.set(x+ox,oy,z+oz);crown.scale.set(scale,scale*.9,scale);crown.castShadow=true;scene.add(crown);
+ }
+}
 for(let p=-288;p<=288;p+=24)for(let k=-288;k<=288;k+=48){tree(p,k+12);tree(k+12,p-12)}
 // Street lamps and utility poles along selected sidewalks.
 const lampMat=new THREE.MeshStandardMaterial({color:0xffe4a6,emissive:0xffb84a,emissiveIntensity:.25});
@@ -226,6 +263,38 @@ for(let p=-240;p<=240;p+=48){
 }
 
 // traffic lights at selected intersections
+
+// V11: additional solid enterable buildings with furnished interiors.\nconst interactables=[];
+// Interiors are built as real Three.js meshes in a separate interior zone.
+const enterableBuildings=[];
+function makeInteriorBuilding(id,name,x,z,kind){
+  const wall=mat(kind==='shop'?0xd8d0bd:0xd6dce2,.9), floor=mat(kind==='shop'?0xb6a184:0x9cabb5,.95), trim=mat(0x4a5962,.8),
+        wood=mat(0x80583b,.88), fabric=mat(0x526f82,.95), lightMat=new THREE.MeshStandardMaterial({color:0xffe5b4,emissive:0xffc46b,emissiveIntensity:.35});
+  // Exterior shell: solid walls, roof and visible door.
+  box(x,5,z,18,10,16,wall); box(x,10.2,z,19,.5,17,trim);
+  box(x,1.55,z-8.05,4,3.1,.22,trim);
+  // Interior floor and four walls, with an opening at the south entrance.
+  box(x,0.12,z,17.6,.24,15.6,floor);
+  box(x,5,z-7.8,17.6,10,.35,wall); box(x-8.8,5,z, .35,10,16,wall); box(x+8.8,5,z,.35,10,16,wall);
+  box(x,5,z+7.8,6,10,.35,wall); box(x-6.8,5,z+7.8,4,10,.35,wall); box(x+6.8,5,z+7.8,4,10,.35,wall);
+  // Furniture differs by building type.
+  if(kind==='shop'){
+    box(x-4,1.35,z-1,6,2.5,1.2,wood); box(x+4,1.35,z-1,6,2.5,1.2,wood);
+    for(let i=0;i<5;i++)box(x-4+i*2,3.0,z-1,1.5,.12,1.35,trim);
+    box(x,1.0,z+4,5,1.8,1.2,trim); box(x,2.2,z+4,4.4,.18,1,lightMat);
+  } else {
+    box(x-3,.75,z-2,5,1.1,3.2,fabric); box(x-3,1.4,z-3.35,5,1.3,.35,wood);
+    box(x+4,.8,z-2,2.2,1.4,1.3,wood); box(x+4,1.6,z-2,2.1,.15,1.2,trim);
+    box(x+3,.7,z+4,3,1.2,2.2,wood); box(x+3,1.35,z+4,2.8,.15,2,fabric);
+  }
+  // Interior ceiling lights.
+  for(const dx of [-5,5]){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),lightMat);lamp.position.set(x+dx,8,z);scene.add(lamp);}
+  enterableBuildings.push({id,name,x,z,kind,interiorX:x,interiorZ:z});
+  interactables.push({x,z:z-11,r:10,type:'enterable',building:enterableBuildings[enterableBuildings.length-1]});
+}
+makeInteriorBuilding('market','城市生活超市',-240,240,'shop');
+makeInteriorBuilding('apartment','河岸公寓',240,-240,'home');
+let insideEnterable=null;
 
 // V6: explorable residential home, metro station, civilian airport and fictional airfield.
 const interactables=[];
@@ -277,6 +346,55 @@ interactables.push(
  {x:220,z:-220,r:42,type:"airport"},
  {x:-220,z:220,r:42,type:"airfield"}
 );
+
+// V9 world scale: 620 game units represent a 7.75 km x 7.75 km planned map (~60.06 km²).
+// The world remains a stylized browser prototype; district density and traversal are illustrative.
+const factionState={name:'尚未加入',reputation:0};
+const factions=[
+ {name:'河岸夥伴',x:-145,z:-145,color:0x397eaa,desc:'以河岸整理、社區活動與攝影探索聞名。'},
+ {name:'星港社群',x:-145,z:145,color:0x9b5b9b,desc:'活躍於海濱生活區，舉辦市集與文化活動。'},
+ {name:'山城聯盟',x:145,z:145,color:0xd18b36,desc:'重視地方商圈、運動競賽與社區服務。'}
+];
+function makeFactionHub(f){
+ const base=box(f.x,2.4,f.z,18,4.8,15,mat(0xe0ded5));
+ box(f.x,5.1,f.z,19,.5,16,mat(f.color));
+ labelSprite(f.name,f.x,f.z-13,'#24445a');
+ const marker=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,5,10),mat(f.color));marker.position.set(f.x+7,2.5,f.z+7);scene.add(marker);
+ interactables.push({x:f.x,z:f.z,r:17,type:'faction',faction:f});
+}
+factions.forEach(makeFactionHub);
+// District gateways and visual boundary strips.
+const districts=[
+ {name:'市中心',x:0,z:0,color:0x477c9c},
+ {name:'文創商業區',x:145,z:-95,color:0xb87958},
+ {name:'港灣工業區',x:220,z:150,color:0x9b855d},
+ {name:'海濱生活區',x:-220,z:145,color:0x5c91a5}
+];
+for(const d of districts){
+ const ring=new THREE.Mesh(new THREE.RingGeometry(13,15,40),new THREE.MeshBasicMaterial({color:d.color,side:THREE.DoubleSide,transparent:true,opacity:.8}));ring.rotation.x=-Math.PI/2;ring.position.set(d.x,.22,d.z);scene.add(ring);
+ labelSprite(d.name,d.x,d.z-18,'#24445a');
+ interactables.push({x:d.x,z:d.z,r:18,type:'district',district:d});
+}
+// National park: forest canopy, low hills, lake, trail and visitor/ranger station.
+const parkCenter={x:-220,z:-220};
+const parkFloor=new THREE.Mesh(new THREE.CircleGeometry(112,48),mat(0x638c55));parkFloor.rotation.x=-Math.PI/2;parkFloor.position.set(parkCenter.x,.015,parkCenter.z);scene.add(parkFloor);
+for(let i=0;i<17;i++){
+ const a=i*2.399,rad=25+(i%6)*13,x=parkCenter.x+Math.cos(a)*rad,z=parkCenter.z+Math.sin(a)*rad;
+ const hill=new THREE.Mesh(new THREE.ConeGeometry(15+(i%4)*3,18+(i%5)*4,7),mat([0x527d4d,0x668e5b,0x789965][i%3]));hill.position.set(x,8,z);hill.scale.z=1.2;scene.add(hill);
+}
+for(let i=0;i<95;i++){
+ const a=i*2.399,rad=24+(i%11)*7,x=parkCenter.x+Math.cos(a)*rad,z=parkCenter.z+Math.sin(a)*rad;
+ if(Math.hypot(x-(parkCenter.x+22),z-(parkCenter.z-8))<22)continue;
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.55,4,7),mat(0x76513a));trunk.position.set(x,2,z);scene.add(trunk);
+ const crown=new THREE.Mesh(new THREE.SphereGeometry(3.1,8,7),mat([0x28623b,0x347348,0x477e4b][i%3]));crown.position.set(x,5,z);crown.castShadow=true;scene.add(crown);
+}
+const lake=new THREE.Mesh(new THREE.CircleGeometry(20,32),new THREE.MeshStandardMaterial({color:0x5ba9c4,roughness:.25,metalness:.1}));lake.rotation.x=-Math.PI/2;lake.position.set(parkCenter.x+22,.12,parkCenter.z-8);lake.scale.set(1.25,.7,1);scene.add(lake);
+// Curving walking trail represented by short pale path segments.
+for(let i=0;i<24;i++){const a=i/24*Math.PI*2;const path=box(parkCenter.x+Math.cos(a)*62,.09,parkCenter.z+Math.sin(a)*62,8,.12,2,mat(0xd1c69c));path.rotation.y=-a;}
+addPlace(-220, -220,20,13,6,0xc6b48a,'翠峰國家公園・遊客中心');
+box(-220,.3,-202,12,.6,4,mat(0x9a8064));
+interactables.push({x:-220,z:-220,r:34,type:'nationalpark'});
+
 const signals=[];
 for(const x of [-96,0,96])for(const z of [-96,0,96]){
  box(x+10,3,z+10,.35,6,.35,mat(0x333333));
@@ -332,19 +450,40 @@ function showWorld(title,body){document.getElementById('world-title').textConten
 function interact(){
  if(driving){driving=false;player.visible=true;player.position.copy(playerCar.position);player.position.x+=4;playerCar.visible=false;speed=0;document.getElementById('msg').textContent='已下車';return}
  const pos=player.position;
+ if(insideEnterable){
+   if(Math.hypot(pos.x-insideEnterable.interiorX,pos.z-(insideEnterable.interiorZ+10))<9){
+     const b=insideEnterable; insideEnterable=null; pos.set(b.x,b.z-18);
+     document.getElementById('msg').textContent='已離開：'+b.name; return;
+   }
+   showWorld(insideEnterable.name+'｜室內',`<p>你正在探索可進入的建築內部。可以走動查看家具、櫃台與室內空間。</p><p>走到入口附近按 E 即可離開。</p>`);return;
+ }
  if(insideHome){
    if(Math.hypot(pos.x-24,pos.z-19)<7){tvOn=!tvOn;showWorld('客廳電視',`<div class="tv-screen">${tvOn?'▶ 正在播放：城市新聞':'電視已關閉'}</div><p>按 E 可開啟或關閉電視。</p>`);return}
    if(Math.hypot(pos.x-31,pos.z-24)<6){pcOn=!pcOn;showWorld('家用電腦',`<div class="tv-screen">${pcOn?'CITY DESKTOP　｜　桌面已啟動':'電腦已關機'}</div><p>這是遊戲內桌面介面，可查看虛構城市資訊。</p>`);return}
    if(Math.hypot(pos.x-24,pos.z-32)<7){insideHome=false;pos.set(24,0,10);document.getElementById('msg').textContent='已離開住宅';return}
  }
  for(const a of interactables){if(Math.hypot(pos.x-a.x,pos.z-a.z)<a.r){
+   if(a.type==='enterable'){
+     insideEnterable=a.building; pos.set(a.building.interiorX,0,a.building.interiorZ+10);
+     showWorld(a.building.name+'｜進入室內',`<p>歡迎進入${a.building.name}！這裡有實體牆面、地板、入口與家具，可以在室內自由走動。</p><p>走到南側入口附近按 E 離開。</p>`);
+     document.getElementById('msg').textContent='已進入：'+a.building.name+'｜走到入口按 E 離開'; return;
+   }
    if(a.type==='home'){insideHome=true;pos.set(24,0,24);showWorld('林宅・住宅內部',`<p>歡迎回家！你可以在客廳操作電視、在書桌操作電腦，也可以走到後門離開。</p><div class="world-actions"><button id="tv-btn">📺 操作電視</button><button id="pc-btn">💻 操作電腦</button></div>`);document.getElementById('tv-btn').onclick=()=>{tvOn=!tvOn;showWorld('客廳電視',`<div class="tv-screen">${tvOn?'▶ 城市新聞播放中':'電視已關閉'}</div><p>電視狀態已切換。</p>`)};document.getElementById('pc-btn').onclick=()=>{pcOn=!pcOn;showWorld('家用電腦',`<div class="tv-screen">${pcOn?'CITY DESKTOP　｜　已開機':'電腦已關機'}</div><p>電腦可顯示遊戲內城市資訊。</p>`)};return}
    if(a.type==='metro'){metroStop=1-metroStop;pos.set(metroStop?112:96,0,metroStop?30:13);showWorld('捷運中央線',`<p>列車已抵達${metroStop?'河岸站':'中央站'}。這是原型中的簡化站點接駁。</p><p>目前可在中央站與河岸站之間體驗搭乘。</p>`);return}
    if(a.type==='airport'){showWorld('國際機場',`<p>歡迎來到國際機場航廈！可以在航廈外圍參觀、拍照與探索。</p><p>目前為可探索的場景原型，尚未加入航班與登機系統。</p>`);return}
    if(a.type==='airfield'){showWorld('航空展示園區',`<p>這裡是虛構的航空展示園區，可參觀展示飛機與跑道景觀。</p><p>目前不包含真實軍事設施、武器或作戰操作內容。</p>`);return}
+   if(a.type==='faction'){
+     const f=a.faction;
+     showWorld('勢力社群｜'+f.name,`<p>${f.desc}</p><p>這是以社區活動、探索與合作任務為核心的虛構勢力系統。</p><p>目前加入：<b>${factionState.name}</b>｜聲望：${factionState.reputation}</p><div class="world-actions"><button id="join-faction">加入社群</button><button id="faction-task">完成社區任務</button></div>`);
+     document.getElementById('join-faction').onclick=()=>{factionState.name=f.name;document.getElementById('faction-hud').textContent='勢力：'+f.name+'｜聲望：'+factionState.reputation;showWorld('已加入 '+f.name,`<p>你已加入 ${f.name}！可以透過探索、攝影與社區活動提升聲望。</p>`)};
+     document.getElementById('faction-task').onclick=()=>{if(factionState.name!==f.name){showWorld('社區任務',`<p>請先加入 ${f.name}，再參與這裡的活動。</p>`);return;}factionState.reputation+=10;document.getElementById('faction-hud').textContent='勢力：'+f.name+'｜聲望：'+factionState.reputation;showWorld('任務完成',`<p>你完成了社區探索與環境整理活動！聲望 +10。</p><p>目前聲望：${factionState.reputation}</p>`)};
+     return;
+   }
+   if(a.type==='district'){showWorld('城區｜'+a.district.name,`<p>歡迎來到${a.district.name}。</p><p>每個城區有不同的建築風格、街道景觀與探索活動。你可以在地圖上查看其他區域。</p>`);return}
+   if(a.type==='nationalpark'){showWorld('翠峰國家公園',`<p>歡迎來到翠峰國家公園！這裡有森林步道、湖泊、觀景丘陵與遊客中心。</p><p>探索活動：自然觀察、步道打卡、風景攝影。請沿著遊客步道探索並愛護環境。</p><p>目前為遊戲內虛構自然保護區。</p>`);return}
  }}
  if(player.position.distanceTo(playerCar.position)<9){driving=true;player.visible=false;playerCar.visible=true;document.getElementById('msg').textContent='已上車：使用 WASD 駕駛';}
- else document.getElementById('msg').textContent='靠近住宅、捷運站、機場或藍色汽車，再按 E 互動。';
+ else document.getElementById('msg').textContent='靠近住宅、捷運站、機場、勢力據點或國家公園，再按 E 互動。';
 }
 document.getElementById('world-close').onclick=()=>document.getElementById('world-panel').classList.remove('open');
 document.getElementById('interact').onclick=interact;document.getElementById('view').onclick=()=>third=!third;document.getElementById('run').onpointerdown=()=>keys.shift=true;document.getElementById('run').onpointerup=()=>keys.shift=false;
@@ -403,8 +542,22 @@ wirePhoneApps();
 
 let clock=new THREE.Clock();
 let weatherMode=0, timeOfDay=0.28;
+let qualityMode=1, timePaused=false;
+const qualityButton=document.getElementById('quality-toggle');
+qualityButton.onclick=()=>{
+ qualityMode=(qualityMode+1)%3;
+ const labels=['流暢','平衡','高畫質'];qualityButton.textContent='畫質：'+labels[qualityMode];
+ const ratios=[.9,1.35,Math.min(devicePixelRatio,1.8)];
+ renderer.setPixelRatio(ratios[qualityMode]);
+ renderer.shadowMap.enabled=qualityMode!==0;
+ sun.shadow.mapSize.set(qualityMode===2?2048:qualityMode===1?1536:512,qualityMode===2?2048:qualityMode===1?1536:512);
+ sun.shadow.needsUpdate=true;renderer.setSize(innerWidth,innerHeight);
+ document.getElementById('visual-note').textContent=qualityMode===2?'高畫質已開啟｜若畫面卡頓請切回平衡或流暢':'畫質設定已更新｜可依 iPad 效能調整';
+};
+document.getElementById('time-toggle').onclick=()=>{timePaused=!timePaused;document.getElementById('time-toggle').textContent=timePaused?'☀️ 時段：暫停':'🌤️ 時段：自動';};
 
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);
+ for(const c of cloudGroups){c.position.x+=c.userData.drift*dt;if(c.position.x>330)c.position.x=-330;}
  // signals cycle
  for(const s of signals){s.phase+=dt;s.mesh.material.color.setHex((Math.floor(s.phase/4)%2)===0?0x22bb55:0xcc3333)}
  // pedestrian & traffic movement
@@ -420,7 +573,7 @@ function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta
  document.getElementById('mode').textContent=driving?'駕駛中':'步行中';
  if(mapPanel.classList.contains('open'))updateMapMarker();
  // A subtle real-time sun arc and atmospheric color shift.
- timeOfDay=(timeOfDay+dt*.0025)%1;
+ if(!timePaused)timeOfDay=(timeOfDay+dt*.0025)%1;
  const sunHeight=Math.sin(timeOfDay*Math.PI*2-Math.PI/2);
  sun.position.set(-95+Math.cos(timeOfDay*Math.PI*2)*45,Math.max(18,70+sunHeight*90),85);
  sun.intensity=.75+Math.max(0,sunHeight)*2.45;
